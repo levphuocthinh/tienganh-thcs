@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>@yield('title', 'English Smart Class THCS')</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v=3" />
 </head>
 <body>
   @auth
@@ -16,9 +16,9 @@
       <div class="header-inner">
         <a class="brand" href="{{ auth()->user()->isTeacher() ? route('teacher.dashboard') : route('student.dashboard') }}">
           <div class="brand-icon">🎙️</div>
-          <div>
-            <div class="brand-title">English Smart Class • THCS</div>
-            <div class="brand-subtitle">Luyện phát âm AI (Khối 6 - 9) • Chủ đề tài: Trần Thị Ánh Minh</div>
+          <div class="brand-text">
+            <div class="brand-title">English Smart Class</div>
+            <div class="brand-subtitle">Luyện phát âm AI THCS • Trần Thị Ánh Minh</div>
           </div>
         </a>
 
@@ -26,27 +26,27 @@
           @if(session('impersonator_teacher_id'))
             <form action="{{ route('impersonate.leave') }}" method="POST" style="display:inline;">
               @csrf
-              <button type="submit" class="btn btn-primary btn-sm">⬅ Quay về Giáo viên</button>
+              <button type="submit" class="btn btn-primary btn-sm">⬅ GV</button>
             </form>
           @endif
 
           @if(auth()->user()->isTeacher())
             <div class="user-pill">
               <span class="user-avatar">👩‍🏫</span>
-              <span>{{ auth()->user()->name }}</span>
-              <span class="badge badge-blue">Giáo viên</span>
+              <span class="user-pill-name">{{ auth()->user()->name }}</span>
+              <span class="badge badge-blue">GV</span>
             </div>
           @else
             <div class="user-pill">
               <span class="user-avatar">🎒</span>
-              <span>{{ auth()->user()->name }}</span>
-              <span class="badge badge-purple">{{ auth()->user()->schoolClass->name ?? 'Chưa xếp lớp' }}</span>
+              <span class="user-pill-name">{{ auth()->user()->name }}</span>
+              <span class="badge badge-purple">{{ auth()->user()->schoolClass->name ?? 'HS' }}</span>
             </div>
           @endif
 
           <form action="{{ route('logout') }}" method="POST" style="display:inline;">
             @csrf
-            <button type="submit" class="btn btn-outline btn-sm">Đăng xuất</button>
+            <button type="submit" class="btn btn-outline btn-sm" title="Đăng xuất">Thoát</button>
           </form>
         </div>
       </div>
@@ -69,8 +69,8 @@
 
       @if($errors->any())
         <div class="alert alert-danger" style="flex-direction: column; gap: 6px;">
-          <strong>⚠️ Vui lòng kiểm tra lại thông tin:</strong>
-          <ul style="margin-left: 20px; font-weight: 500; font-size: 0.88rem;">
+          <strong>⚠️ Vui lòng kiểm tra lại:</strong>
+          <ul style="margin-left: 18px; font-weight: 500; font-size: 0.84rem;">
             @foreach($errors->all() as $err)
               <li>{{ $err }}</li>
             @endforeach
@@ -105,7 +105,7 @@
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 250);
-      }, 3400);
+      }, 3200);
     }
 
     function escapeHtml(str) {
