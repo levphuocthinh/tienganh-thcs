@@ -28,7 +28,7 @@
     <div style="color: var(--text-muted); font-size: 0.92rem;">Bài học: {{ $contentObj->title ?? '' }}</div>
 
     @if($assignment->teacher_note)
-      <div style="margin-top: 12px; padding: 10px 14px; background: #eff6ff; border-radius: 10px; font-size: 0.88rem; color: #1e40af;">
+      <div class="callout-note" style="margin-top: 14px;">
         👩‍🏫 <strong>Lời dặn của thầy/cô:</strong> "{{ $assignment->teacher_note }}"
       </div>
     @endif
@@ -80,7 +80,7 @@
         @endforeach
       </div>
 
-      <div style="margin-top: 20px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center;">
+      <div class="studio-recorder-card">
         <div style="font-weight: 700; margin-bottom: 8px;">
           🎙️ Thu âm đọc liên tiếp toàn bộ {{ $contentObj->words->count() }} từ vựng:
           <span style="color: var(--primary);">{{ $contentObj->words->pluck('word')->join(' • ') }}</span>
@@ -134,7 +134,7 @@
         </div>
       @endif
 
-      <div style="background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center;">
+      <div class="studio-recorder-card">
         <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
           <button type="button" id="btn-main-mic" class="btn btn-primary" style="padding: 14px 28px; font-size: 1.02rem;" onclick="toggleFullRecording()">
             🎙️ Bấm để Bắt đầu Đọc & Ghi âm

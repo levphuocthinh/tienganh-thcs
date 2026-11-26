@@ -42,9 +42,9 @@
             $contentTitle = $isVocab ? ($assign->vocabSet->title ?? '') : ($assign->passage->title ?? '');
             $bestSub = $bestByAssignment->get($assign->id);
           @endphp
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card assignment-card {{ $isVocab ? 'is-vocab' : 'is-passage' }}">
             <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
                 <span class="badge {{ $isVocab ? 'badge-purple' : 'badge-yellow' }}">
                   {{ $isVocab ? '📘 Bài Từ vựng SGK' : '📖 Bài Đọc Đoạn văn' }}
                 </span>
@@ -55,27 +55,27 @@
                 @endif
               </div>
 
-              <h3 style="font-size: 1.15rem; margin-bottom: 6px;">{{ $assign->title }}</h3>
-              <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">
-                Bài gốc: <strong>{{ $contentTitle }}</strong>
-                • Hạn nộp: <strong>{{ $assign->due_date ? $assign->due_date->format('d/m/Y') : 'Không giới hạn' }}</strong>
-                • Điểm đạt: <strong>{{ number_format($assign->pass_score / 10, 1) }}/10đ</strong>
+              <h3 style="font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; line-height: 1.4;">{{ $assign->title }}</h3>
+              <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.6;">
+                Bài gốc: <strong style="color: var(--text-secondary);">{{ $contentTitle }}</strong><br>
+                Hạn nộp: <strong style="color: var(--text-secondary);">{{ $assign->due_date ? $assign->due_date->format('d/m/Y') : 'Không giới hạn' }}</strong>
+                • Điểm đạt: <strong style="color: var(--primary);">{{ number_format($assign->pass_score / 10, 1) }}/10đ</strong>
               </div>
 
               @if($assign->teacher_note)
-                <div style="padding: 10px 12px; background: #eff6ff; border-radius: 10px; font-size: 0.86rem; color: #1e40af; margin-bottom: 14px;">
+                <div class="callout-note">
                   👩‍🏫 <strong>Lưu ý từ thầy/cô:</strong> "{{ $assign->teacher_note }}"
                 </div>
               @endif
 
               @if($bestSub && $bestSub->teacher_feedback)
-                <div style="padding: 10px 12px; background: #f0fdf4; border-radius: 10px; font-size: 0.86rem; color: #15803d; margin-bottom: 14px;">
+                <div class="callout-feedback">
                   💬 <strong>Lời phê của thầy/cô:</strong> "{{ $bestSub->teacher_feedback }}"
                 </div>
               @endif
             </div>
 
-            <div style="display: flex; gap: 10px; margin-top: 8px;">
+            <div style="display: flex; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #f1f5f9;">
               <a class="btn btn-primary" style="flex: 1;" href="{{ route('student.practice', $assign) }}">
                 🎙️ {{ $bestSub ? 'Luyện đọc lại để nâng điểm' : 'Bắt đầu Đọc & Ghi âm' }}
               </a>

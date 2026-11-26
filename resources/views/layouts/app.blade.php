@@ -4,36 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>@yield('title', 'English Smart Class THCS - Laravel 10')</title>
+  <title>@yield('title', 'English Smart Class THCS')</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/styles.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v=2" />
 </head>
 <body>
   @auth
     <header class="app-header">
       <div class="header-inner">
-        <div class="brand">
+        <a class="brand" href="{{ auth()->user()->isTeacher() ? route('teacher.dashboard') : route('student.dashboard') }}">
           <div class="brand-icon">🎙️</div>
           <div>
-            <div class="brand-title">English Smart Class • THCS (Khối 6 - 9)</div>
-            <div class="brand-subtitle">Chủ đề tài: Trần Thị Ánh Minh</div>
+            <div class="brand-title">English Smart Class • THCS</div>
+            <div class="brand-subtitle">Luyện phát âm AI (Khối 6 - 9) • Chủ đề tài: Trần Thị Ánh Minh</div>
           </div>
-        </div>
+        </a>
 
         <div class="user-bar">
           @if(session('impersonator_teacher_id'))
             <form action="{{ route('impersonate.leave') }}" method="POST" style="display:inline;">
               @csrf
-              <button type="submit" class="btn btn-primary btn-sm">⬅ Quay về trang Giáo viên</button>
+              <button type="submit" class="btn btn-primary btn-sm">⬅ Quay về Giáo viên</button>
             </form>
           @endif
 
           @if(auth()->user()->isTeacher())
-            <span class="badge badge-blue">👩‍🏫 Giáo viên: {{ auth()->user()->email ?? auth()->user()->name }}</span>
+            <div class="user-pill">
+              <span class="user-avatar">👩‍🏫</span>
+              <span>{{ auth()->user()->name }}</span>
+              <span class="badge badge-blue">Giáo viên</span>
+            </div>
           @else
-            <span class="badge badge-purple">🎒 Học sinh: {{ auth()->user()->name }} ({{ auth()->user()->schoolClass->name ?? 'Chưa xếp lớp' }})</span>
+            <div class="user-pill">
+              <span class="user-avatar">🎒</span>
+              <span>{{ auth()->user()->name }}</span>
+              <span class="badge badge-purple">{{ auth()->user()->schoolClass->name ?? 'Chưa xếp lớp' }}</span>
+            </div>
           @endif
 
           <form action="{{ route('logout') }}" method="POST" style="display:inline;">
@@ -46,21 +54,23 @@
 
     <main class="app-container">
       @if(session('success'))
-        <div class="card" style="background: #f0fdf4; border-color: #86efac; color: #166534; padding: 14px 18px; margin-bottom: 18px; font-weight: 600;">
-          ✅ {{ session('success') }}
+        <div class="alert alert-success">
+          <span>✅</span>
+          <span>{{ session('success') }}</span>
         </div>
       @endif
 
       @if(session('error'))
-        <div class="card" style="background: #fef2f2; border-color: #fca5a5; color: #991b1b; padding: 14px 18px; margin-bottom: 18px; font-weight: 600;">
-          ⚠️ {{ session('error') }}
+        <div class="alert alert-danger">
+          <span>⚠️</span>
+          <span>{{ session('error') }}</span>
         </div>
       @endif
 
       @if($errors->any())
-        <div class="card" style="background: #fef2f2; border-color: #fca5a5; color: #991b1b; padding: 14px 18px; margin-bottom: 18px;">
+        <div class="alert alert-danger" style="flex-direction: column; gap: 6px;">
           <strong>⚠️ Vui lòng kiểm tra lại thông tin:</strong>
-          <ul style="margin-left: 18px; margin-top: 4px; font-size: 0.9rem;">
+          <ul style="margin-left: 20px; font-weight: 500; font-size: 0.88rem;">
             @foreach($errors->all() as $err)
               <li>{{ $err }}</li>
             @endforeach

@@ -72,7 +72,7 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🚀 Bảng Điều khiển Dành cho Giáo viên THCS (Laravel 10)</div>
+          <div class="card-title">🚀 Bảng Điều khiển Dành cho Giáo viên THCS</div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <a class="btn btn-outline" href="{{ route('teacher.dashboard', ['tab' => 'accounts']) }}">➕ Cấp Tài khoản Học sinh</a>
@@ -80,10 +80,10 @@
           <a class="btn btn-outline" href="{{ route('teacher.dashboard', ['tab' => 'passages']) }}">➕ Soạn Đoạn văn Khối 6-9</a>
           <a class="btn btn-primary" href="{{ route('teacher.dashboard', ['tab' => 'assignments']) }}">🎯 Phân quyền Giao bài</a>
         </div>
-        <div style="margin-top: 18px; padding: 14px; background: #f8fafc; border-radius: 12px; font-size: 0.87rem; color: #334155;">
+        <div class="callout-note" style="margin-top: 18px; margin-bottom: 0; background: #f8fafc; color: var(--text-secondary);">
           <strong>🎓 Tính năng tối ưu riêng cho Học sinh Cấp 2 (Khối 6, 7, 8, 9):</strong>
-          <ul style="margin-left: 18px; margin-top: 6px; line-height: 1.7;">
-            <li><strong>Cơ sở dữ liệu MySQL (Laravel Eloquent):</strong> Lưu trữ an toàn toàn bộ Lớp học, Tài khoản Học sinh, Bộ Từ vựng, Đoạn văn, Phân quyền và file ghi âm `.webm` của học sinh trên server.</li>
+          <ul style="margin-left: 18px; margin-top: 6px; line-height: 1.75;">
+            <li><strong>Cơ sở dữ liệu Đám mây (PostgreSQL):</strong> Lưu trữ an toàn toàn bộ Lớp học, Tài khoản Học sinh, Bộ Từ vựng, Đoạn văn, Phân quyền và kết quả chấm điểm.</li>
             <li><strong>Phát hiện lỗi phát âm THCS tự động:</strong> Nhắc nhở khi học sinh đọc thiếu âm đuôi <strong><code>-s/-es</code></strong> hoặc <strong><code>-ed</code></strong>.</li>
             <li><strong>Chấm điểm kép:</strong> Tự động quy đổi song song <strong>Thang điểm 10 (VD: 8.8/10đ)</strong> và <strong>Tỷ lệ chính xác (%)</strong>.</li>
           </ul>
