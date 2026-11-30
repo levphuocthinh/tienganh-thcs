@@ -20,6 +20,7 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'role',
+        'can_manage_students',
         'school_class_id',
         'note',
     ];
@@ -32,6 +33,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'can_manage_students' => 'boolean',
     ];
 
     public function isTeacher(): bool
@@ -42,6 +44,16 @@ class User extends Authenticatable
     public function isStudent(): bool
     {
         return $this->role === 'student';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function canManageStudents(): bool
+    {
+        return $this->isTeacher() && $this->can_manage_students;
     }
 
     public function schoolClass()

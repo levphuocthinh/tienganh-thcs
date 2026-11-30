@@ -3,13 +3,15 @@
 @section('title', 'Học sinh THCS - English Smart Class')
 
 @php
-  function renderStudentScoreBadge($score) {
-      $s = (int) $score;
-      $s10 = number_format($s / 10, 1);
-      if ($s >= 85) return '<span class="badge badge-green">🌟 ' . $s10 . 'đ (' . $s . '%)</span>';
-      if ($s >= 70) return '<span class="badge badge-blue">👍 ' . $s10 . 'đ (' . $s . '%)</span>';
-      if ($s >= 50) return '<span class="badge badge-yellow">⚡ ' . $s10 . 'đ (' . $s . '%)</span>';
-      return '<span class="badge badge-red">❗ ' . $s10 . 'đ (' . $s . '%)</span>';
+  if (!function_exists('renderStudentScoreBadge')) {
+      function renderStudentScoreBadge($score) {
+          $s = (int) $score;
+          $s10 = number_format($s / 10, 1);
+          if ($s >= 85) return '<span class="badge badge-green">🌟 ' . $s10 . 'đ (' . $s . '%)</span>';
+          if ($s >= 70) return '<span class="badge badge-blue">👍 ' . $s10 . 'đ (' . $s . '%)</span>';
+          if ($s >= 50) return '<span class="badge badge-yellow">⚡ ' . $s10 . 'đ (' . $s . '%)</span>';
+          return '<span class="badge badge-red">❗ ' . $s10 . 'đ (' . $s . '%)</span>';
+      }
   }
 @endphp
 
@@ -17,10 +19,10 @@
   <nav class="nav-tabs">
     <a class="nav-tab {{ $tab === 'assigned' ? 'active' : '' }}" href="{{ route('student.dashboard', ['tab' => 'assigned']) }}">
       <span class="nav-tab-icon">📚</span>
-      <span>Bài tập</span>
+      <span>Bài tập Thầy/Cô giao</span>
       <span class="nav-tab-count">{{ $assignments->count() }}</span>
     </a>
-    <a class="nav-tab {{ $tab === 'history' ? 'active' : '' }}" href="{{ route('student.dashboard', ['tab' => 'history']) }}">
+    {{-- <a class="nav-tab {{ $tab === 'history' ? 'active' : '' }}" href="{{ route('student.dashboard', ['tab' => 'history']) }}">
       <span class="nav-tab-icon">🏆</span>
       <span>Sổ điểm</span>
       <span class="nav-tab-count">{{ $mySubmissions->count() }}</span>
@@ -28,7 +30,7 @@
     <a class="nav-tab {{ $tab === 'leaderboard' ? 'active' : '' }}" href="{{ route('student.dashboard', ['tab' => 'leaderboard']) }}">
       <span class="nav-tab-icon">🥇</span>
       <span>Bảng vàng</span>
-    </a>
+    </a> --}}
   </nav>
 
   {{-- TAB 1: BÀI TẬP ĐƯỢC PHÂN QUYỀN --}}

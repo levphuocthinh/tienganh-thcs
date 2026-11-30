@@ -6,16 +6,13 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showStudentLogin()
     {
         if (Auth::check()) {
-            return Auth::user()->isTeacher()
-                ? redirect()->route('teacher.dashboard')
-                : redirect()->route('student.dashboard');
+            return $this->redirectAuthenticatedUser(Auth::user());
         }
 
         $sampleStudents = User::with('schoolClass')
@@ -24,9 +21,25 @@ class AuthController extends Controller
             ->take(6)
             ->get();
 
-        $googleConfigured = !empty(config('services.google.client_id')) && !empty(config('services.google.client_secret'));
+        return view('auth.student-login', compact('sampleStudents'));
+    }
 
-        return view('auth.login', compact('sampleStudents', 'googleConfigured'));
+    public function showTeacherLogin()
+    {
+        if (Auth::check()) {
+            return $this->redirectAuthenticatedUser(Auth::user());
+        }
+
+        return view('auth.teacher-login');
+    }
+
+    public function showAdminLogin()
+    {
+        if (Auth::check()) {
+            return $this->redirectAuthenticatedUser(Auth::user());
+        }
+
+        return view('auth.admin-login');
     }
 
     public function studentLogin(Request $request)
@@ -55,56 +68,39 @@ class AuthController extends Controller
         return redirect()->route('student.dashboard')->with('success', 'Chào mừng em ' . $student->name . ' đã quay trở lại lớp học!');
     }
 
-    public function redirectToGoogle()
+    public function staffLogin(Request $request)
     {
-        $clientId = config('services.google.client_id');
-        $clientSecret = config('services.google.client_secret');
+        $credentials = $request->validate([
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
+            'expected_role' => ['required', 'in:teacher,admin'],
+        ]);
 
-        if (!empty($clientId) && !empty($clientSecret)) {
-            return Socialite::driver('google')->redirect();
+        $user = User::where('role', $credentials['expected_role'])
+            ->where('username', strtolower(trim($credentials['username'])))
+            ->first();
+
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            $loginRoute = $credentials['expected_role'] === 'admin' ? 'login.admin' : 'login.teacher';
+            return redirect()->route($loginRoute)
+                ->withInput($request->only('username'))
+                ->with('error', 'Sai tên đăng nhập hoặc mật khẩu.');
         }
 
-        // Chế độ chạy thử trực tiếp trên máy Local khi chưa điền Google OAuth Client ID trong .env
-        $demoTeacher = User::firstOrCreate(
-            ['email' => 'giaovien.thcs@gmail.com'],
-            [
-                'name' => 'Cô giáo Tiếng Anh THCS',
-                'username' => 'teacher',
-                'password' => Hash::make('123456'),
-                'plain_password' => '123456',
-                'role' => 'teacher',
-            ]
-        );
+        Auth::login($user, true);
+        $request->session()->regenerate();
 
-        Auth::login($demoTeacher, true);
-        return redirect()->route('teacher.dashboard')
-            ->with('success', 'Đăng nhập Giáo viên thành công (Chế độ Local Demo - điền GOOGLE_CLIENT_ID trong file .env để bật Google OAuth thật).');
+        return $this->redirectAuthenticatedUser($user);
     }
 
-    public function handleGoogleCallback(Request $request)
+    private function redirectAuthenticatedUser(User $user)
     {
-        try {
-            $googleUser = Socialite::driver('google')->user();
-
-            $teacher = User::updateOrCreate(
-                ['email' => $googleUser->getEmail()],
-                [
-                    'name' => $googleUser->getName() ?: 'Giáo viên Tiếng Anh',
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $googleUser->getAvatar(),
-                    'role' => 'teacher',
-                ]
-            );
-
-            Auth::login($teacher, true);
-            $request->session()->regenerate();
-
-            return redirect()->route('teacher.dashboard')
-                ->with('success', 'Đăng nhập Giáo viên bằng tài khoản Google thành công!');
-        } catch (\Throwable $e) {
-            return redirect()->route('login')
-                ->with('error', 'Không thể đăng nhập bằng Google: ' . $e->getMessage());
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
         }
+        return $user->isTeacher()
+            ? redirect()->route('teacher.dashboard')
+            : redirect()->route('student.dashboard');
     }
 
     public function impersonateStudent(Request $request, User $student)
@@ -136,11 +132,17 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $role = $request->user()?->role;
         $request->session()->forget('impersonator_teacher_id');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Đã đăng xuất khỏi hệ thống.');
+        $loginRoute = match ($role) {
+            'admin' => 'login.admin',
+            'teacher' => 'login.teacher',
+            default => 'login',
+        };
+        return redirect()->route($loginRoute)->with('success', 'Đã đăng xuất khỏi hệ thống.');
     }
 }

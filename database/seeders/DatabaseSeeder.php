@@ -15,7 +15,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Giáo viên mặc định (Hỗ trợ đăng nhập Google OAuth thật hoặc Demo)
+        // Tài khoản quản trị hệ thống
+        User::updateOrCreate(
+            ['username' => 'admin'],
+            [
+                'name' => 'Quản trị viên',
+                'email' => 'admin@englishsmart.local',
+                'password' => Hash::make('admin123'),
+                'plain_password' => 'admin123',
+                'role' => 'admin',
+            ]
+        );
+
+        // 1. Tài khoản giáo viên mặc định
         $teacher = User::updateOrCreate(
             ['email' => 'giaovien.thcs@gmail.com'],
             [
@@ -24,6 +36,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('123456'),
                 'plain_password' => '123456',
                 'role' => 'teacher',
+                'can_manage_students' => true,
             ]
         );
 

@@ -178,22 +178,31 @@ class SpeechGraderService {
         if (sim === 1) break;
       }
 
-      if (bestMatchIdx !== -1 && bestSim >= 0.88) {
+      const matchedSpoken = bestMatchIdx !== -1 ? spokenWords[bestMatchIdx] : '';
+      const isMissingInflection =
+        bestMatchIdx !== -1 &&
+        bestSim < 1 &&
+        (
+          (cleanTarget.endsWith('s') && cleanTarget.length > 3 && (matchedSpoken === cleanTarget.slice(0, -1) || matchedSpoken === cleanTarget.slice(0, -2))) ||
+          (cleanTarget.endsWith('ed') && cleanTarget.length > 4 && (matchedSpoken === cleanTarget.slice(0, -2) || matchedSpoken === cleanTarget.slice(0, -1)))
+        );
+
+      if (bestMatchIdx !== -1 && bestSim >= 0.88 && !isMissingInflection) {
         usedSpokenIndices.add(bestMatchIdx);
         searchCursor = bestMatchIdx + 1;
         wordDetails.push({
           expected: rawWord,
-          actual: spokenWords[bestMatchIdx],
+          actual: matchedSpoken,
           status: 'correct',
           similarity: bestSim
         });
         totalPoints += 1;
-      } else if (bestMatchIdx !== -1 && bestSim >= 0.62) {
+      } else if (bestMatchIdx !== -1 && (bestSim >= 0.62 || isMissingInflection)) {
         usedSpokenIndices.add(bestMatchIdx);
         searchCursor = bestMatchIdx + 1;
         wordDetails.push({
           expected: rawWord,
-          actual: spokenWords[bestMatchIdx],
+          actual: matchedSpoken,
           status: 'close',
           similarity: bestSim
         });

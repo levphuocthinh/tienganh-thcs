@@ -15,7 +15,12 @@ class EnsureUserRole
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
             }
-            return redirect()->route('login')->with('error', 'Vui lòng đăng nhập đúng tài khoản để tiếp tục.');
+            $loginRoute = match ($role) {
+                'admin' => 'login.admin',
+                'teacher' => 'login.teacher',
+                default => 'login',
+            };
+            return redirect()->route($loginRoute)->with('error', 'Vui lòng đăng nhập đúng tài khoản để tiếp tục.');
         }
 
         return $next($request);

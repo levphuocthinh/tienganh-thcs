@@ -11,6 +11,7 @@ use App\Models\VocabSet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TeacherController extends Controller
 {
@@ -23,6 +24,7 @@ class TeacherController extends Controller
 
         $classes = SchoolClass::withCount('students')->orderBy('grade')->orderBy('name')->get();
         $students = User::with('schoolClass')->where('role', 'student')->latest()->get();
+        $canManageStudents = $request->user()->canManageStudents();
 
         $vocabQuery = VocabSet::with('words')->latest();
         if ($gradeFilter !== 'all' && $tab === 'vocab') {
@@ -69,7 +71,8 @@ class TeacherController extends Controller
             'assignments',
             'submissions',
             'allSubmissionsCount',
-            'avgScore'
+            'avgScore',
+            'canManageStudents'
         ));
     }
 
@@ -103,35 +106,64 @@ class TeacherController extends Controller
     // --- 2. QUẢN LÝ TÀI KHOẢN HỌC SINH ---
     public function storeStudent(Request $request)
     {
+        if (!$request->user()->canManageStudents()) {
+            abort(403, 'Tài khoản giáo viên này không được phép tạo tài khoản học sinh.');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'school_class_id' => ['required', 'exists:school_classes,id'],
-            'username' => ['required', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
-            'password' => ['required', 'string', 'min:3', 'max:60'],
+            'username' => ['nullable', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
+            'password' => ['nullable', 'string', 'min:3', 'max:60'],
             'note' => ['nullable', 'string', 'max:500'],
         ], [
             'username.unique' => 'Tên đăng nhập này đã tồn tại, vui lòng chọn mã học sinh khác.',
         ]);
 
+        $password = $data['password'] ?: '123';
+        $username = filled($data['username'] ?? null)
+            ? strtolower(trim($data['username']))
+            : $this->generateStudentUsername($data['name']);
+
         User::create([
             'name' => $data['name'],
-            'username' => strtolower(trim($data['username'])),
-            'password' => Hash::make($data['password']),
-            'plain_password' => $data['password'],
+            'username' => $username,
+            'password' => Hash::make($password),
+            'plain_password' => $password,
             'role' => 'student',
             'school_class_id' => $data['school_class_id'],
             'note' => $data['note'] ?? null,
         ]);
 
         return redirect()->route('teacher.dashboard', ['tab' => 'accounts'])
-            ->with('success', 'Đã cấp tài khoản cho học sinh ' . $data['name'] . '!');
+            ->with('success', 'Đã tạo tài khoản cho học sinh ' . $data['name'] . ': ' . $username . ' / ' . $password);
+    }
+
+    private function generateStudentUsername(string $name): string
+    {
+        $base = Str::slug(Str::ascii($name), '');
+        $base = strtolower(preg_replace('/[^a-z0-9]/', '', $base) ?: 'hocsinh');
+        $base = substr($base, 0, 45);
+
+        $username = $base;
+        $suffix = 2;
+        while (User::where('username', $username)->exists()) {
+            $username = substr($base, 0, 45 - strlen((string) $suffix)) . $suffix;
+            $suffix++;
+        }
+
+        return $username;
     }
 
     public function destroyStudent(User $student)
     {
-        if ($student->isStudent()) {
-            $student->delete();
+        if (!request()->user()->canManageStudents()) {
+            abort(403, 'Tài khoản giáo viên này không được phép quản lý tài khoản học sinh.');
         }
+        if (!$student->isStudent()) {
+            abort(404);
+        }
+        $student->delete();
         return redirect()->route('teacher.dashboard', ['tab' => 'accounts'])
             ->with('success', 'Đã xóa tài khoản học sinh.');
     }
@@ -247,6 +279,9 @@ class TeacherController extends Controller
         }
         if ($data['content_type'] === 'passage' && empty($data['passage_id'])) {
             return back()->with('error', 'Vui lòng chọn một bài Đoạn văn để giao.');
+        }
+        if ($data['target_type'] === 'class' && empty($data['school_class_id'])) {
+            return back()->with('error', 'Vui lòng chọn một lớp học để giao bài.');
         }
         if ($data['target_type'] === 'students' && empty($data['student_ids'])) {
             return back()->with('error', 'Vui lòng tick chọn ít nhất 1 học sinh.');

@@ -163,7 +163,9 @@
   const PASS_SCORE = @json((int) $assignment->pass_score);
   const SUBMIT_URL = @json(route('student.practice.submit', $assignment));
   const VOCAB_WORDS = @json($isVocab && $contentObj ? $contentObj->words->pluck('word')->values() : []);
-  const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
 
   let currentGradedResult = null;
   let singleVocabScores = {};
@@ -369,7 +371,7 @@
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'X-CSRF-TOKEN': CSRF_TOKEN
+          'X-CSRF-TOKEN': getCsrfToken()
         },
         body: JSON.stringify({
           score: currentGradedResult.score,

@@ -3,15 +3,30 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
-// Trang chủ & Đăng nhập (Học sinh & Giáo viên Google OAuth)
-Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+// Cổng đăng nhập riêng cho từng vai trò
+Route::get('/', [AuthController::class, 'showStudentLogin'])->name('login');
+Route::get('/student/login', [AuthController::class, 'showStudentLogin'])->name('login.student.show');
 Route::post('/login/student', [AuthController::class, 'studentLogin'])->name('login.student');
-Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+Route::get('/teacher/login', [AuthController::class, 'showTeacherLogin'])->name('login.teacher');
+Route::post('/login/teacher', [AuthController::class, 'staffLogin'])->name('login.teacher.submit');
+Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('login.admin');
+Route::post('/login/admin', [AuthController::class, 'staffLogin'])->name('login.admin.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/impersonate/leave', [AuthController::class, 'leaveImpersonation'])->name('impersonate.leave');
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.token');
+
+// CỔNG QUẢN TRỊ VIÊN
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::post('/teachers', [AdminController::class, 'storeTeacher'])->name('teachers.store');
+    Route::delete('/teachers/{teacher}', [AdminController::class, 'destroyTeacher'])->name('teachers.destroy');
+    Route::post('/teachers/{teacher}/permission', [AdminController::class, 'updateTeacherPermission'])->name('teachers.permission');
+});
 
 // CỔNG GIÁO VIÊN THCS
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

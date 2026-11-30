@@ -3,13 +3,15 @@
 @section('title', 'Quản trị Giáo viên THCS - English Smart Class')
 
 @php
-  function renderScoreBadgePhp($score) {
-      $s = (int) $score;
-      $s10 = number_format($s / 10, 1);
-      if ($s >= 85) return '<span class="badge badge-green">🌟 ' . $s10 . 'đ (' . $s . '%)</span>';
-      if ($s >= 70) return '<span class="badge badge-blue">👍 ' . $s10 . 'đ (' . $s . '%)</span>';
-      if ($s >= 50) return '<span class="badge badge-yellow">⚡ ' . $s10 . 'đ (' . $s . '%)</span>';
-      return '<span class="badge badge-red">❗ ' . $s10 . 'đ (' . $s . '%)</span>';
+  if (!function_exists('renderScoreBadgePhp')) {
+      function renderScoreBadgePhp($score) {
+          $s = (int) $score;
+          $s10 = number_format($s / 10, 1);
+          if ($s >= 85) return '<span class="badge badge-green">🌟 ' . $s10 . 'đ (' . $s . '%)</span>';
+          if ($s >= 70) return '<span class="badge badge-blue">👍 ' . $s10 . 'đ (' . $s . '%)</span>';
+          if ($s >= 50) return '<span class="badge badge-yellow">⚡ ' . $s10 . 'đ (' . $s . '%)</span>';
+          return '<span class="badge badge-red">❗ ' . $s10 . 'đ (' . $s . '%)</span>';
+      }
   }
 @endphp
 
@@ -194,6 +196,7 @@
           </div>
         </div>
 
+        @if($canManageStudents)
         <div class="card">
           <div class="card-header">
             <div class="card-title">👤 2. Cấp Tài khoản Mới cho Học sinh</div>
@@ -203,36 +206,45 @@
             <div class="form-row-2">
               <div class="form-group">
                 <label class="form-label">Họ và tên Học sinh *</label>
-                <input type="text" name="name" class="form-control" placeholder="VD: Nguyễn Minh Khôi" required />
+                <input type="text" id="student-name" name="name" value="{{ old('name') }}" class="form-control" placeholder="VD: Nguyễn Minh Khôi" required />
               </div>
               <div class="form-group">
                 <label class="form-label">Thuộc Lớp *</label>
                 <select name="school_class_id" class="form-control" required>
                   @foreach($classes as $cls)
-                    <option value="{{ $cls->id }}">{{ $cls->name }}</option>
+                    <option value="{{ $cls->id }}" {{ (string) old('school_class_id') === (string) $cls->id ? 'selected' : '' }}>{{ $cls->name }}</option>
                   @endforeach
                 </select>
               </div>
             </div>
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label">Tên đăng nhập (Mã HS) *</label>
-                <input type="text" name="username" class="form-control" placeholder="VD: minhkhoi6a1" required />
+                <label class="form-label">Tên đăng nhập (Mã HS)</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="student-username" name="username" value="{{ old('username') }}" class="form-control" placeholder="Tự động nếu để trống" />
+                  <button type="button" class="btn btn-outline" style="white-space:nowrap;" onclick="generateStudentUsername()">⚡ Tạo mã</button>
+                </div>
               </div>
               <div class="form-group">
-                <label class="form-label">Mật khẩu *</label>
-                <input type="text" name="password" class="form-control" value="123" required />
+                <label class="form-label">Mật khẩu</label>
+                <input type="text" name="password" value="{{ old('password', '123') }}" class="form-control" minlength="3" maxlength="60" />
               </div>
             </div>
             <div class="form-group">
               <label class="form-label">Ghi chú</label>
-              <input type="text" name="note" class="form-control" placeholder="Ghi chú học lực hoặc SĐT phụ huynh..." />
+              <input type="text" name="note" value="{{ old('note') }}" class="form-control" placeholder="Ghi chú học lực hoặc SĐT phụ huynh..." />
             </div>
             <button type="submit" class="btn btn-primary btn-block">
               ✅ Tạo Tài khoản Học sinh
             </button>
           </form>
         </div>
+        @else
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔒 Quản lý tài khoản học sinh</div></div>
+          <p style="color:var(--text-muted); font-size:0.88rem;">Tài khoản của bạn chưa được Admin cấp quyền tạo hoặc xóa tài khoản học sinh.</p>
+        </div>
+        @endif
       </div>
 
       <div class="card">
@@ -280,10 +292,12 @@
                           👁️ Vào thử
                         </button>
                       </form>
+                      @if($canManageStudents)
                       <form action="{{ route('teacher.students.destroy', $stu) }}" method="POST" style="display:inline;" onsubmit="return confirm('Xóa tài khoản học sinh này?')">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
                       </form>
+                      @endif
                     </div>
                   </td>
                 </tr>
@@ -717,7 +731,21 @@
 @push('scripts')
 <script>
   const SUBMISSIONS_MAP = @json($submissionsJson);
-  const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
+
+  function generateStudentUsername() {
+    const name = document.getElementById('student-name')?.value || '';
+    const words = name.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 45);
+    document.getElementById('student-username').value = words || 'hocsinh';
+  }
 
   function copyCredentials(fullName, username, password) {
     const text = `Thông tin đăng nhập Luyện đọc Tiếng Anh THCS của em ${fullName}:\n- Tên đăng nhập: ${username}\n- Mật khẩu: ${password}\n- Trang web: ${window.location.origin}`;
@@ -792,7 +820,7 @@
       </div>
 
       <form action="${escapeHtml(sub.updateUrl)}" method="POST" style="border-top: 1px solid var(--border); padding-top: 14px;">
-        <input type="hidden" name="_token" value="${CSRF_TOKEN}" />
+        <input type="hidden" name="_token" value="${escapeHtml(getCsrfToken())}" />
         <input type="hidden" name="_method" value="PUT" />
         <div class="form-row-2">
           <div class="form-group">
@@ -819,7 +847,7 @@
     form.method = 'POST';
     form.action = url;
     form.innerHTML = `
-      <input type="hidden" name="_token" value="${CSRF_TOKEN}" />
+      <input type="hidden" name="_token" value="${escapeHtml(getCsrfToken())}" />
       <input type="hidden" name="_method" value="DELETE" />
     `;
     document.body.appendChild(form);
